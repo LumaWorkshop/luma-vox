@@ -14,7 +14,3 @@
 
 # Full reports from scripts/system-check, which hold machine details.
 docs/reports/
-
-# Agent instructions and settings, kept locally.
-CLAUDE.md
-.claude/
