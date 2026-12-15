@@ -1,0 +1,17 @@
+#!/bin/sh
+# Builds vox-helper for macOS (ADR-0029): a universal binary for Apple silicon
+# and Intel, committed beside its source with the source's fingerprint, so vox
+# can embed it without a Swift compiler. Run after changing main.swift.
+set -e
+
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+dir="$root/internal/helper/macos"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+for arch in arm64 x86_64; do
+	swiftc -O -target "$arch-apple-macos13" "$dir/main.swift" -o "$tmp/vox-helper-$arch"
+done
+lipo -create "$tmp/vox-helper-arm64" "$tmp/vox-helper-x86_64" -output "$dir/vox-helper"
+shasum -a 256 "$dir/main.swift" | cut -d' ' -f1 > "$dir/source.sha256"
+echo "built $dir/vox-helper"

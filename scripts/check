@@ -1,0 +1,55 @@
+#!/bin/sh
+# Everything that must pass before a change lands.
+set -e
+
+# The golangci-lint version this project is checked with. Install it with:
+#   go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0
+golangci_version=2.16.0
+
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$root"
+
+run() {
+	printf '\n==> %s\n' "$*"
+	"$@"
+}
+
+if ! command -v golangci-lint >/dev/null 2>&1; then
+	echo "golangci-lint not found" >&2
+	echo "  install it with: go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v$golangci_version" >&2
+	exit 1
+fi
+
+# The Vox app's icon is committed built; it must match the brand image.
+printf '\n==> the Vox app icon matches its image\n'
+want=$(cat internal/setup/icon/source.sha256)
+got=$(scripts/icon-fingerprint)
+if [ "$want" != "$got" ]; then
+	echo "the Vox app icon is out of date with luma-vox.icon or luma-vox-icon.png --- run: scripts/build-icon (needs Xcode)" >&2
+	exit 1
+fi
+
+# vox-helper is committed compiled; it must match its source (ADR-0029).
+printf '\n==> vox-helper matches its source\n'
+want=$(cat internal/helper/macos/source.sha256)
+got=$(shasum -a 256 internal/helper/macos/main.swift | cut -d' ' -f1)
+if [ "$want" != "$got" ]; then
+	echo "vox-helper is out of date with main.swift --- run: scripts/build-helper" >&2
+	exit 1
+fi
+
+run go build ./...
+run go vet ./...
+run go test ./...
+run golangci-lint run
+
+# gofmt reports rather than fails, so the exit status has to be built here.
+printf '\n==> gofmt -l .\n'
+unformatted=$(gofmt -l .)
+if [ -n "$unformatted" ]; then
+	echo "$unformatted"
+	echo "not gofmt-clean --- run: gofmt -w ." >&2
+	exit 1
+fi
+
+printf '\nall checks passed\n'

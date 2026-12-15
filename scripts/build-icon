@@ -1,0 +1,34 @@
+#!/bin/sh
+# Builds the Vox app's icon from the layered icon, assets/brand/luma-vox.icon
+# (Icon Composer's format, holding luma-vox-icon.png on a gradient): an asset
+# catalog, Assets.car, which macOS 26 and later show unframed, and a .icns of
+# the same icon for older macOS. Both are committed with a fingerprint of
+# their sources, so vox can embed them without Xcode and scripts/check
+# notices when the art changes. Needs Xcode; run after changing the art.
+set -e
+
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+icon="$root/assets/brand/luma-vox.icon"
+dir="$root/internal/setup/icon"
+xcode=$(xcode-select -p)
+ictool="$xcode/../Applications/Icon Composer.app/Contents/Executables/ictool"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+# The layered icon carries its own copy of the art; keep it the brand art.
+cp "$root/assets/brand/luma-vox-icon.png" "$icon/Assets/luma-vox-icon.png"
+
+mkdir -p "$dir"
+xcrun actool "$icon" --compile "$tmp" --output-format human-readable-text \
+	--notices --warnings --errors --output-partial-info-plist "$tmp/partial.plist" \
+	--app-icon luma-vox --include-all-app-icons --enable-on-demand-resources NO \
+	--development-region en --target-device mac --minimum-deployment-target 11.0 \
+	--platform macosx >/dev/null
+cp "$tmp/Assets.car" "$dir/Assets.car"
+
+"$ictool" "$icon" --export-image --output-file "$tmp/app-icon.png" \
+	--platform macOS --rendition Default --width 1024 --height 1024 --scale 1 >/dev/null
+"$root/scripts/make-icns" "$tmp/app-icon.png" "$dir/vox.icns" >/dev/null
+
+"$root/scripts/icon-fingerprint" > "$dir/source.sha256"
+echo "built $dir/Assets.car and $dir/vox.icns"

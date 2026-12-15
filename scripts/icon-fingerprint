@@ -1,0 +1,6 @@
+#!/bin/sh
+# Prints a fingerprint of the Vox app icon's sources: the layered icon's
+# settings and the brand art.
+set -e
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+cat "$root/assets/brand/luma-vox.icon/icon.json" "$root/assets/brand/luma-vox-icon.png" | shasum -a 256 | cut -d' ' -f1

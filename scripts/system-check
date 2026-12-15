@@ -1,0 +1,220 @@
+#!/bin/bash
+# Checks that the whole of Vox still works on this Mac, for maintainers, after
+# a macOS, Superwhisper or Vox update (ADR-0045). It drives System Settings and
+# switches Voice Control off and on, so it asks first; it puts everything back
+# at the end, even after a failure. The full report goes to docs/reports/,
+# which git ignores; the vox-test-run skill adds a summary to
+# docs/test-runs.md.
+#
+# Usage: scripts/system-check [--yes]
+set -u
+
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+domain=com.apple.speech.recognition.AppleSpeechRecognition.CustomCommands
+work=$(mktemp -d)
+backup="$work/commands.plist"
+stamp=$(date +%Y-%m-%dT%H%M)
+report="$root/docs/reports/$stamp-system-check.md"
+
+macos=$(sw_vers -productVersion)
+major=${macos%%.*}
+superwhisper=$(defaults read /Applications/superwhisper.app/Contents/Info.plist CFBundleShortVersionString 2>/dev/null || echo unknown)
+vox_version=$(vox --version 2>/dev/null | head -1)
+commit=$(git -C "$root" rev-parse --short HEAD 2>/dev/null || echo unknown)
+
+if [ "${1:-}" != "--yes" ]; then
+	echo "This drives System Settings and switches Voice Control off and on for a few"
+	echo "minutes, showing System Settings briefly; Vox puts everything back at the end."
+	printf "Go ahead? [y/N] "
+	read -r answer
+	[ "$answer" = y ] || [ "$answer" = Y ] || exit 1
+fi
+
+# Results, one entry per check.
+names=() results=() notes=() details=()
+passed=0 failed=0 expected=0
+
+record() { # name result note detail
+	names+=("$1") results+=("$2") notes+=("$3") details+=("$4")
+	case $2 in
+	pass) passed=$((passed + 1)) ;;
+	expected) expected=$((expected + 1)) ;;
+	*) failed=$((failed + 1)) ;;
+	esac
+	local word=$2
+	[ "$word" = expected ] && word="fail"
+	printf "%-45s %-5s %s\n" "$1 $(printf '%*s' $((44 - ${#1})) '' | tr ' ' .)" "$word" "$3"
+}
+
+now() { perl -MTime::HiRes=time -e 'printf "%.3f", time'; }
+since() { perl -e "printf '%.1f', $(now) - $1"; }
+vc() { defaults read com.apple.Accessibility CommandAndControlEnabled 2>/dev/null; }
+same_as_backup() { # prints nothing and succeeds when the commands match the backup
+	python3 -I - "$backup" "$domain" <<'EOF'
+import plistlib, subprocess, sys
+before = plistlib.load(open(sys.argv[1], "rb"))
+now = plistlib.loads(subprocess.run(["defaults", "export", sys.argv[2], "-"], capture_output=True, check=True).stdout)
+diff = sorted(k for k in set(before) | set(now) if before.get(k) != now.get(k))
+if diff:
+    print("differing:", ", ".join(diff))
+    sys.exit(1)
+EOF
+}
+settings() { # how System Settings is: not running, hidden, visible or minimized, and front
+	osascript -l JavaScript -e '
+	if (!Application("System Settings").running()) { "not running" } else {
+	  const se = Application("System Events"), p = se.processes.byName("System Settings");
+	  let s = p.visible() ? "visible" : "hidden";
+	  try { if (p.windows[0].attributes.byName("AXMinimized").value()) s = "minimized"; } catch (e) {}
+	  if (se.processes.whose({frontmost: true})[0].name() === p.name()) s += ", front";
+	  s }' 2>/dev/null
+}
+settings_to() { # put System Settings in a starting state
+	case $1 in
+	"not running")
+		osascript -e 'tell application "System Settings" to quit' 2>/dev/null
+		sleep 1.5 ;;
+	hidden)
+		osascript -l JavaScript -e 'Application("System Events").processes.byName("System Settings").visible = false' >/dev/null 2>&1 ;;
+	visible)
+		osascript -l JavaScript -e 'Application("System Events").processes.byName("System Settings").visible = true' >/dev/null 2>&1
+		sleep 1 ;;
+	minimized)
+		osascript -l JavaScript -e 'const p = Application("System Events").processes.byName("System Settings"); p.visible = true; delay(1); p.windows[0].attributes.byName("AXMinimized").value = true' >/dev/null 2>&1
+		sleep 1 ;;
+	esac
+}
+
+# Put everything back, whatever happened: commands as backed up, Vox resumed,
+# Voice Control on and in Command Mode.
+put_back() {
+	vox resume >/dev/null 2>&1
+	if [ -f "$backup" ] && ! same_as_backup >/dev/null; then
+		defaults import "$domain" "$backup"
+		python3 -I - "$backup" "$domain" <<'EOF'
+import plistlib, subprocess, sys
+keep = plistlib.load(open(sys.argv[1], "rb"))
+now = plistlib.loads(subprocess.run(["defaults", "export", sys.argv[2], "-"], capture_output=True, check=True).stdout)
+for k in now:
+    if k not in keep:
+        subprocess.run(["defaults", "delete", sys.argv[2], k], check=True)
+EOF
+	fi
+	vox on >/dev/null 2>&1
+	vox mode voice-control command >/dev/null 2>&1
+}
+trap 'put_back; rm -rf "$work"' EXIT
+
+printf "Backing up Voice Control's commands ... "
+defaults export "$domain" "$backup" && echo "done"
+
+# Start from Vox on, as the checks below expect.
+vox on >/dev/null 2>&1
+
+# vox doctor: everything a user's check covers.
+if out=$(vox doctor 2>&1); then
+	record "vox doctor" pass "" "$(echo "$out" | tail -1)"
+else
+	record "vox doctor" fail "$(echo "$out" | grep -c '\[problem\]') problems" "$out"
+fi
+
+# The Command Mode message gets its reply.
+if out=$(vox mode voice-control command 2>&1); then
+	record "Command Mode message" pass "" "$out"
+else
+	record "Command Mode message" fail "no reply" "$out"
+fi
+
+# system-settings-window, from each starting point System Settings can be in.
+for start in "not running" hidden visible minimized; do
+	settings_to "$start"
+	got=$(settings)
+	t=$(now); off_out=$(vox off -v 2>&1); off_code=$?; off_time=$(since "$t"); off_vc=$(vc); after_off=$(settings)
+	t=$(now); on_out=$(vox on -v 2>&1); on_code=$?; on_time=$(since "$t"); on_vc=$(vc); after_on=$(settings)
+	detail="started $got; after off: $after_off; after on: $after_on
+$off_out
+$on_out"
+	name="system-settings-window, $start"
+	if [ $off_code -eq 0 ] && [ "$off_vc" = 0 ] && [ $on_code -eq 0 ] && [ "$on_vc" = 1 ] &&
+		[ "${after_off#*front}" = "$after_off" ] && [ "${after_on#*front}" = "$after_on" ]; then
+		record "$name" pass "off ${off_time} s, on ${on_time} s" "$detail"
+	else
+		record "$name" fail "off: exit $off_code, Voice Control $off_vc; on: exit $on_code, Voice Control $on_vc" "$detail"
+	fi
+done
+
+# Suspend and resume leave the commands exactly as they were.
+t=$(now); s_out=$(vox suspend -v 2>&1); s_code=$?; s_time=$(since "$t")
+t=$(now); r_out=$(vox resume -v 2>&1); r_code=$?; r_time=$(since "$t")
+diff=$(same_as_backup)
+count=$(echo "$s_out" | grep -o '[0-9]* built-in commands' | head -1 | cut -d' ' -f1)
+if [ $s_code -eq 0 ] && [ $r_code -eq 0 ] && [ -z "$diff" ]; then
+	record "suspend and resume" pass "$count off in ${s_time} s, back in ${r_time} s, identical" "$s_out
+$r_out"
+else
+	record "suspend and resume" fail "suspend exit $s_code, resume exit $r_code; $diff" "$s_out
+$r_out"
+fi
+
+# defaults import still merges, which vox restore relies on and corrects for.
+probe=Custom.0.vox-system-check
+defaults write "$domain" "$probe" -dict Enabled -bool false
+defaults import "$domain" "$backup"
+if defaults read "$domain" "$probe" >/dev/null 2>&1; then
+	record "defaults import merges" pass "as vox restore expects" ""
+else
+	record "defaults import merges" fail "it replaced instead; vox restore's extra deletes are no longer needed" ""
+fi
+defaults delete "$domain" "$probe" 2>/dev/null
+
+# The Shortcuts routine (ADR-0043). Apple's action doesn't work on macOS 27.
+out=$(vox off --routine shortcuts -v 2>&1); code=$?
+if [ $code -eq 0 ]; then
+	record "shortcuts routine" pass "APPLE'S ACTION WORKS AGAIN: consider promoting the routine" "$out"
+elif [ "$major" = 27 ]; then
+	record "shortcuts routine" expected "expected on macOS 27: Voice Control didn't change" "$out"
+else
+	record "shortcuts routine" fail "Voice Control didn't change" "$out"
+fi
+
+printf "Putting everything back ..................... "
+trap - EXIT
+put_back
+if diff=$(same_as_backup) && [ "$(vc)" = 1 ]; then
+	echo "done  commands identical, Voice Control on, in Command Mode"
+	restored="Commands identical to the backup; Voice Control on, in Command Mode."
+else
+	echo "CHECK BY HAND: $diff; Voice Control $(vc)"
+	restored="NOT restored cleanly: $diff; Voice Control $(vc). Check by hand."
+	failed=$((failed + 1))
+fi
+rm -rf "$work"
+
+echo
+echo "$passed passed, $expected failed as expected, $failed failed."
+
+mkdir -p "$(dirname "$report")"
+{
+	echo "# System check, $stamp"
+	echo
+	echo "macOS $macos, Superwhisper $superwhisper, $vox_version, commit $commit."
+	echo
+	echo "$passed passed, $expected failed as expected, $failed failed. $restored"
+	echo
+	echo "| Check | Result | Note |"
+	echo "|---|---|---|"
+	for i in "${!names[@]}"; do
+		echo "| ${names[$i]} | ${results[$i]} | ${notes[$i]} |"
+	done
+	for i in "${!names[@]}"; do
+		echo
+		echo "## ${names[$i]}: ${results[$i]}"
+		echo
+		echo '```'
+		echo "${details[$i]}"
+		echo '```'
+	done
+} >"$report"
+echo "Report: ${report#"$root"/}"
+
+[ $failed -eq 0 ]

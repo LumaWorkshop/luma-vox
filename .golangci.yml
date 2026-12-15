@@ -1,0 +1,49 @@
+version: "2"
+
+linters:
+  default: standard   # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    # correctness — bugs, not style
+    - bodyclose
+    - contextcheck
+    - durationcheck
+    - errorlint
+    - forcetypeassert
+    - makezero
+    - nilerr
+    - noctx
+    - recvcheck
+    # the style rules the guides actually name
+    - errname
+    - godot
+    - misspell
+    - nakedret
+    - predeclared
+    - revive
+    - unconvert
+    - unparam
+    # modern-Go migrations the older guides predate
+    - copyloopvar
+    - exptostd
+    - intrange
+    - usestdlibvars
+    - usetesting
+    # security
+    - gosec
+    # tests
+    - testifylint
+    - thelper
+    - tparallel
+  settings:
+    errcheck:
+      # Writing to the terminal: a failure has nowhere better to be reported
+      # (ADR-0018).
+      exclude-functions:
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+
+formatters:
+  enable:
+    - gofmt
+    - goimports

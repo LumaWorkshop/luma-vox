@@ -1,0 +1,35 @@
+#!/bin/sh
+# Makes a macOS icon (.icns) from a square PNG, with every size macOS uses,
+# from 16 to 1024 pixels. The PNG should be at least 1024 pixels square.
+#
+#   make-icns <image.png> <icon.icns>
+set -e
+
+if [ $# -ne 2 ]; then
+	echo "usage: make-icns <image.png> <icon.icns>" >&2
+	exit 2
+fi
+src=$1
+out=$2
+
+width=$(sips -g pixelWidth "$src" | awk '/pixelWidth/ {print $2}')
+height=$(sips -g pixelHeight "$src" | awk '/pixelHeight/ {print $2}')
+if [ "$width" != "$height" ]; then
+	echo "make-icns: $src is ${width}x${height}; it needs to be square" >&2
+	exit 1
+fi
+if [ "$width" -lt 1024 ]; then
+	echo "make-icns: $src is ${width} pixels; 1024 or more looks sharp at every size" >&2
+fi
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+set=$tmp/icon.iconset
+mkdir "$set"
+for size in 16 32 128 256 512; do
+	sips -s format png -z "$size" "$size" "$src" --out "$set/icon_${size}x${size}.png" >/dev/null
+	double=$((size * 2))
+	sips -s format png -z "$double" "$double" "$src" --out "$set/icon_${size}x${size}@2x.png" >/dev/null
+done
+iconutil -c icns "$set" -o "$out"
+echo "made $out"
