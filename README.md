@@ -36,7 +36,7 @@ handles the switching for you.
 "luma dictate"                 Superwhisper starts recording
 "Meet me at noon tomorrow."    you speak
 "luma over"                    the sentence is pasted; Voice Control takes commands again
-"luma off"                     nothing listens until vox on
+"luma off"                     nothing listens until running: vox on
 ```
 
 From a terminal:
