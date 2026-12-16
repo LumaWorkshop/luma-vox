@@ -54,12 +54,12 @@ vox off       # everything off
 
 - [Setup](docs/setup.md) — install Vox and start using it
 - [Settings](docs/settings.md) — every setting, its default, and where to set it
-- [Glossary](docs/glossary.md) — what each term means
 - [Skills](skills/) — agent skills for working with Vox, such as tuning the trigger word
 
 For contributors:
 
 - [Maintainers](docs/maintainers.md) — build from source and check a change
+- [Glossary](docs/glossary.md) — what each term means
 - [Roadmap](docs/design/mvp-roadmap.md) — the plan to the MVP
 - [Design](docs/design/) and [requirements](docs/requirements.md) — research and the reasoning behind Vox
 - [Tools to learn from](docs/design/prior-art.md) — projects that solved part of this already
