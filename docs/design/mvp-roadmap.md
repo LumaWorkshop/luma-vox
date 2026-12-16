@@ -192,6 +192,7 @@ awake), which needs no permission.
 - [ADR-0046](../decisions/ADR-0046-vox-on-ends-working.md) vox on always ends in a working state
 - [ADR-0047](../decisions/ADR-0047-vox-states.md) Vox's state is on, asleep, suspended, partly on, off or setup incomplete
 - [ADR-0048](../decisions/ADR-0048-apache-license.md) License Vox under the Apache License 2.0
+- [ADR-0049](../decisions/ADR-0049-permission-handoff.md) Typed vox on and vox off have the Vox app run the System Settings step, through a permission handoff
 
 **Pieces:**
 - 1a. Superwhisper connector: start and stop with `open -g` and the record
