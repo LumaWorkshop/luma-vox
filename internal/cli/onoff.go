@@ -9,6 +9,7 @@ import (
 
 	"github.com/lumaworkshop/luma-vox/internal/connectors/native/macos"
 	"github.com/lumaworkshop/luma-vox/internal/core"
+	"github.com/lumaworkshop/luma-vox/internal/handoff"
 	"github.com/lumaworkshop/luma-vox/internal/helper"
 )
 
@@ -52,7 +53,11 @@ func routines(d deps, only string) ([]macos.Routine, error) {
 		if err != nil {
 			return nil, err
 		}
-		return []macos.Routine{macos.SettingsWindow{Helper: d.helper, Options: o}}, nil
+		h, err := settingsWindowHelper(d)
+		if err != nil {
+			return nil, err
+		}
+		return []macos.Routine{macos.SettingsWindow{Helper: h, Options: o}}, nil
 	case "shortcuts":
 		if d.shortcuts == nil {
 			return nil, nil
@@ -66,6 +71,21 @@ func routines(d deps, only string) ([]macos.Routine, error) {
 		},
 		code: exitCouldNotRun,
 	}
+}
+
+// settingsWindowHelper is the helper the system-settings-window routine
+// uses: run directly when vox was started by a link, so it already has the
+// Vox app's permission, and through a permission handoff otherwise
+// (ADR-0049).
+func settingsWindowHelper(d deps) (helperClient, error) {
+	if d.openLink == nil || (d.record != nil && d.record.Source == "link") {
+		return d.helper, nil
+	}
+	dir, err := handoffDir(d)
+	if err != nil {
+		return nil, err
+	}
+	return handoffHelper{helperClient: d.helper, open: d.openLink, dir: dir, wait: handoffWait}, nil
 }
 
 // off stops dictation, pasting its text, quits the dictation tool's app, and
@@ -260,9 +280,13 @@ func switchFailure(rec string, on bool, err error, done []string) error {
 		message: message{heading: rec + " wasn't turned " + onOffWord(on), detail: detail},
 		code:    exitFailed,
 	}
-	if errors.Is(err, helper.ErrNotAllowed) {
+	switch {
+	case errors.Is(err, helper.ErrNotAllowed):
 		r.code = exitNotSetUp
 		r.leadIn, r.command = "Check Vox's permissions with", "vox doctor"
+	case errors.Is(err, handoff.ErrNoAnswer):
+		r.code = exitNotSetUp
+		r.leadIn, r.command = "Check that it's installed with", "vox doctor"
 	}
 	return r
 }

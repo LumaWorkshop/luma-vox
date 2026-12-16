@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -47,6 +48,10 @@ type deps struct {
 
 	// helper runs vox-helper, or is nil where there is none (ADR-0028).
 	helper helperClient
+
+	// openLink opens a vox:// link for the Vox app, for permission
+	// handoffs (ADR-0049); nil where there is no Vox app.
+	openLink func(ctx context.Context, link string) error
 
 	// enabler turns the command recognizer on and off, and
 	// dictationProcess starts and quits the dictation tool's app; nil where
@@ -192,6 +197,16 @@ func realDeps() deps {
 		interactive: stdinIsTerminal,
 		stdin:       os.Stdin,
 		helper:      h,
+		openLink: func(ctx context.Context, link string) error {
+			if h == nil {
+				return errors.New("no Vox app on this platform")
+			}
+			res, err := macRunner.Run(ctx, "open", "-g", link)
+			if err == nil && res.ExitCode != 0 {
+				err = fmt.Errorf("open exited %d: %s", res.ExitCode, strings.TrimSpace(string(res.Stderr)))
+			}
+			return err
+		},
 		voxPath: func() (string, error) {
 			exe, err := os.Executable()
 			if err != nil {

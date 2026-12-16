@@ -120,3 +120,56 @@ func runSettingsWindowLink(ctx context.Context, d deps, u *url.URL) error {
 	}
 	return err
 }
+
+// handoffWait is how long a permission handoff waits for its result: the
+// helper's own time limit, plus time for the Vox app to start.
+const handoffWait = helperTimeout + 5*time.Second
+
+// handoffHelper is vox-helper with its System Settings step made through a
+// permission handoff, so the step has the Vox app's permission rather than
+// the terminal's (ADR-0049). Its other steps run directly.
+type handoffHelper struct {
+	helperClient
+	open func(ctx context.Context, link string) error
+	dir  string
+	wait time.Duration
+}
+
+// SettingsWindowVoiceControl hands the step to the Vox app with a new
+// handoff ticket, and returns what the step said, as if run here.
+func (h handoffHelper) SettingsWindowVoiceControl(ctx context.Context, on bool, o helper.WindowOptions) (string, error) {
+	ticket, err := handoff.New(h.dir, time.Now())
+	if err != nil {
+		return "", fmt.Errorf("making a handoff ticket: %w", err)
+	}
+	if err := h.open(ctx, settingsWindowURL(on, o, ticket)); err != nil {
+		return "", fmt.Errorf("opening the Vox app: %w", err)
+	}
+	r, err := handoff.Await(ctx, h.dir, ticket, h.wait)
+	if errors.Is(err, handoff.ErrNoAnswer) {
+		return "", noAnswerError{h.wait}
+	}
+	if err != nil {
+		return "", err
+	}
+	if r.Error != "" {
+		return "", handedBackError{r.Error, r.NotAllowed}
+	}
+	return r.Output, nil
+}
+
+// noAnswerError is a permission handoff the Vox app didn't answer in time.
+type noAnswerError struct{ wait time.Duration }
+
+func (e noAnswerError) Error() string      { return "the Vox app didn't answer within " + e.wait.String() }
+func (noAnswerError) Is(target error) bool { return target == handoff.ErrNoAnswer }
+
+// handedBackError is a failure the step met inside the Vox app, worded as it was
+// there, and still a helper.ErrNotAllowed when it was one.
+type handedBackError struct {
+	msg        string
+	notAllowed bool
+}
+
+func (e handedBackError) Error() string        { return e.msg }
+func (e handedBackError) Is(target error) bool { return e.notAllowed && target == helper.ErrNotAllowed }

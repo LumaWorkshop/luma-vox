@@ -1,7 +1,9 @@
 package cli
 
 import (
+	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"net/url"
 	"testing"
@@ -9,6 +11,7 @@ import (
 
 	"github.com/lumaworkshop/luma-vox/internal/handoff"
 	"github.com/lumaworkshop/luma-vox/internal/helper"
+	"github.com/lumaworkshop/luma-vox/internal/logging"
 )
 
 // windowHelper is a vox-helper that records the settings-window calls it
@@ -131,5 +134,68 @@ func TestSettingsWindowURLRoundTrips(t *testing.T) {
 	on, got, err := parseSettingsWindowQuery(u.Query())
 	if err != nil || on || got != o {
 		t.Errorf("parse(%s) = %v, %+v, %v; want false, %+v", link, on, got, err, o)
+	}
+}
+
+// linkingHelper is a handoffHelper whose Vox app runs each link it is
+// handed with d, as the real one runs vox link.
+func linkingHelper(t *testing.T, d deps, dir string, wait time.Duration) handoffHelper {
+	t.Helper()
+	open := func(ctx context.Context, link string) error {
+		go func() {
+			var out, errOut bytes.Buffer
+			run(ctx, []string{"link", link}, &out, &errOut, "test", d)
+		}()
+		return nil
+	}
+	return handoffHelper{helperClient: d.helper, open: open, dir: dir, wait: wait}
+}
+
+func TestHandoffRunsTheStepInTheVoxApp(t *testing.T) {
+	t.Parallel()
+	var calls []string
+	d, dir, _ := handoffDeps(t, windowHelper{out: "pressed", calls: &calls})
+	o := helper.WindowOptions{OnDone: "close"}
+	out, err := linkingHelper(t, d, dir, 5*time.Second).SettingsWindowVoiceControl(t.Context(), true, o)
+	if err != nil || out != "pressed" {
+		t.Fatalf("SettingsWindowVoiceControl = %q, %v; want pressed", out, err)
+	}
+	if want := fmt.Sprintf("on=true %+v", o); len(calls) != 1 || calls[0] != want {
+		t.Errorf("helper calls = %q, want [%q]", calls, want)
+	}
+}
+
+func TestHandoffPassesBackNotAllowed(t *testing.T) {
+	t.Parallel()
+	var calls []string
+	notAllowed := fmt.Errorf("vox-helper settings-window: Accessibility isn't allowed: %w", helper.ErrNotAllowed)
+	d, dir, _ := handoffDeps(t, windowHelper{err: notAllowed, calls: &calls})
+	_, err := linkingHelper(t, d, dir, 5*time.Second).SettingsWindowVoiceControl(t.Context(), false, helper.WindowOptions{})
+	if !errors.Is(err, helper.ErrNotAllowed) || err.Error() != notAllowed.Error() {
+		t.Errorf("error = %v, want %v, still ErrNotAllowed", err, notAllowed)
+	}
+}
+
+func TestHandoffWithNoAnswer(t *testing.T) {
+	t.Parallel()
+	d, dir, _ := handoffDeps(t, windowHelper{calls: new([]string)})
+	h := handoffHelper{helperClient: d.helper, open: func(context.Context, string) error { return nil }, dir: dir, wait: 100 * time.Millisecond}
+	_, err := h.SettingsWindowVoiceControl(t.Context(), true, helper.WindowOptions{})
+	if !errors.Is(err, handoff.ErrNoAnswer) || err.Error() != "the Vox app didn't answer within 100ms" {
+		t.Errorf("error = %v, want the Vox app didn't answer", err)
+	}
+}
+
+func TestSettingsWindowHelperHandsOffUnlessLinked(t *testing.T) {
+	t.Parallel()
+	for source, wantHandoff := range map[string]bool{"terminal": true, "program": true, "link": false} {
+		d := testDeps(t, nil)
+		d.helper = fakeHelper{}
+		d.openLink = func(context.Context, string) error { return nil }
+		d.record = &logging.Run{Source: source}
+		h, err := settingsWindowHelper(d)
+		if _, got := h.(handoffHelper); err != nil || got != wantHandoff {
+			t.Errorf("source %s: handoff = %v (%v), want %v", source, got, err, wantHandoff)
+		}
 	}
 }
