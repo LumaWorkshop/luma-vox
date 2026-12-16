@@ -3,4 +3,4 @@
 package version
 
 // Number is Vox's version.
-const Number = "0.1.0"
+const Number = "0.1.1"

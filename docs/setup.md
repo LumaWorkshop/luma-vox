@@ -13,7 +13,7 @@ How to install Vox on a Mac and start using it by voice. Terms are the
 ## 1. Install vox
 
 ```bash
-go install github.com/lumaworkshop/luma-vox/cmd/vox@v0.1.0
+go install github.com/lumaworkshop/luma-vox/cmd/vox@v0.1.1
 ```
 
 This puts `vox` in Go's bin folder, `$(go env GOPATH)/bin` unless you've set
