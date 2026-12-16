@@ -50,7 +50,7 @@ Control on and off (ADR-0041).
 ## Trimming
 
 Vox always removes `<trigger> over`, `<trigger> command`,
-`<trigger> shutdown` and `<trigger> suspend` from the end of dictated text,
+`<trigger> off` and `<trigger> suspend` from the end of dictated text,
 aliases included. Smart trim also removes the phrase when it
 was transcribed as another word. It bundles the two settings below it: it sets
 their default, and each one's own setting wins over it (ADR-0031).

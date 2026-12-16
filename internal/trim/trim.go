@@ -12,9 +12,9 @@ import (
 )
 
 // EndWords are the last words of the phrases that end dictation: <trigger>
-// command, its alias <trigger> over, <trigger> shutdown, which runs vox off,
+// command, its alias <trigger> over, <trigger> off, which runs vox off,
 // and <trigger> suspend.
-var EndWords = []string{"command", "over", "shutdown", "suspend"}
+var EndWords = []string{"command", "over", "off", "suspend"}
 
 // terminal is punctuation that ends a sentence.
 const terminal = ".?!…"

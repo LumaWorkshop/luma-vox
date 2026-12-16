@@ -108,7 +108,7 @@ var specs = []spec{
 		isSwitch: true,
 		verbose:  true,
 		notes: []string{
-			"While suspended, only the resume, command, over and shutdown phrases work; command and shutdown resume first.",
+			"While suspended, only the resume, command, over and off phrases work; command and off resume first.",
 		},
 	},
 	{
@@ -200,7 +200,7 @@ var specs = []spec{
 		group:    groupOnOff,
 		short:    "Stop everything; nothing listens until vox on",
 		long:     "Stop everything: dictation stopped, its text pasted, the dictation tool's app quit, and the command recognizer off. Nothing listens for speech until vox on.",
-		spoken:   "shutdown",
+		spoken:   "off",
 		phase:    5,
 		codes:    []int{exitDone, exitFailed, exitCouldNotRun, exitNotSetUp, exitUnverifiable, exitBusy},
 		isSwitch: true,

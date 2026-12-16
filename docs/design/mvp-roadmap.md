@@ -64,7 +64,7 @@ first, then the code.
 | "luma command", or "luma over" | `vox command`, or `vox over` | Dictation off; back to commands |
 | "luma sleep" | `vox sleep` | Everything ignores speech until woken |
 | "luma wake", or "Wake up" to Voice Control | `vox wake` | Back to commands |
-| "luma shutdown" | `vox off` | Everything off; no voice path back |
+| "luma off" | `vox off` | Everything off; no voice path back |
 
 Tools are chosen by typing, such as `vox role command talon`, not by phrase;
 `vox use <role>` is the typed form of `vox dictate` and `vox command`
@@ -110,9 +110,8 @@ message so it is in Command Mode at once.
 **Agree first:**
 - The command set and names, following the command-line guidelines
   (ADR-0019). In particular, the lifecycle: recommended `vox on` and `vox off`
-  on the command line, with "luma shutdown" as the one spoken phrase that
-  doesn't match its command, because a short "luma off" is too easy to say by
-  accident.
+  on the command line, with "luma off" as the spoken phrase (ADR-0003; "luma
+  shutdown" until 2026-12-16).
 - The glossary changes: shutting down, sleep as a state of Vox, `vox command`.
 - The Go layout, and testing every external command through one interface with
   a fake, so no test needs a Mac.
@@ -306,10 +305,10 @@ setup, opening Settings only for the Accessibility permission.
 **Pieces:**
 - 5a. The background service, listening for Voice Control's state messages.
   **Deferred** until something needs it.
-- 5b. `vox on`, `vox off` and the spoken shutdown. **Built:** Voice Control is
+- 5b. `vox on`, `vox off` and the spoken phrase for off. **Built:** Voice Control is
   switched through connector routines, `system-settings-window` first, since
   Apple's Shortcuts action doesn't work on macOS 27 (ADR-0041, ADR-0043);
-  "luma shutdown" runs `vox off`, and `vox off` says how to get back
+  "luma off" runs `vox off`, and `vox off` says how to get back
   (ADR-0042). No notification or sound.
 - 5e. A sound on every completed switch, Funk by default, set with
   `VOX_SOUND` or the settings file (ADR-0024, R13). **Deferred:** the tools

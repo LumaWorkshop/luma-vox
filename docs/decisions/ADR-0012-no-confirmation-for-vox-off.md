@@ -28,7 +28,7 @@ with a notification and a sound, how to start again with `vox on`.
 
 ## Why
 
-- Spoken as `<trigger> shutdown`, it runs where nobody can answer a prompt, so a
+- Spoken as `<trigger> off`, it runs where nobody can answer a prompt, so a
   prompt would make the spoken phrase useless.
 - Running a command called `off` is itself consent; clig.dev treats an
   explicitly named action as not needing a prompt.
@@ -39,7 +39,7 @@ with a notification and a sound, how to start again with `vox on`.
 ## Tradeoffs
 
 **Cons**
-- An accidental `<trigger> shutdown` leaves nothing listening until someone types
+- An accidental `<trigger> off` leaves nothing listening until someone types
   or asks an agent.
 
 ## Revisit When

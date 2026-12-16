@@ -242,14 +242,14 @@ func tilde(path, home string) string {
 // each runs. Any program can open a link, so nothing else is accepted
 // (ADR-0020).
 var linkCommands = map[string]switchFunc{
-	"dictate":  dictate,
-	"command":  commandResuming,
-	"over":     command,
-	"shutdown": off,
-	"suspend":  suspend,
-	"resume":   resume,
-	"check":    check,
-	"doctor":   checkQuietly,
+	"dictate": dictate,
+	"command": commandResuming,
+	"over":    command,
+	"off":     off,
+	"suspend": suspend,
+	"resume":  resume,
+	"check":   check,
+	"doctor":  checkQuietly,
 }
 
 // check reads the dictation tool's state and asks whether Vox may press keys,

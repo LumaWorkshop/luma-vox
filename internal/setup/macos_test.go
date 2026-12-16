@@ -178,9 +178,9 @@ func TestCommandsUseTheTriggerWord(t *testing.T) {
 	got := Commands("zebra", "zebrah")
 	want := []CustomCommand{
 		{"zebra dictate", "vox://dictate", false}, {"zebra command", "vox://command", false}, {"zebra over", "vox://over", false},
-		{"zebra shutdown", "vox://shutdown", false}, {"zebra suspend", "vox://suspend", false}, {"zebra resume", "vox://resume", false},
+		{"zebra off", "vox://off", false}, {"zebra suspend", "vox://suspend", false}, {"zebra resume", "vox://resume", false},
 		{"zebrah dictate", "vox://dictate", true}, {"zebrah command", "vox://command", true}, {"zebrah over", "vox://over", true},
-		{"zebrah shutdown", "vox://shutdown", true}, {"zebrah suspend", "vox://suspend", true}, {"zebrah resume", "vox://resume", true},
+		{"zebrah off", "vox://off", true}, {"zebrah suspend", "vox://suspend", true}, {"zebrah resume", "vox://resume", true},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("Commands(zebra) = %v, want %v", got, want)
