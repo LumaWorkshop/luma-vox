@@ -19,7 +19,8 @@ a speech recognizer, a dictation engine, or a replacement for anything it drives
 Working hands-free on a Mac takes two voice systems, because no single one does
 both jobs well. Apple Voice Control is very good at navigation (moving focus,
 clicking, scrolling) and poor at dictation. A dictation tool such as Superwhisper
-is the reverse. Using both means switching between them - typically using a mouse or keyboard.
+is the reverse. Using both means switching between them - typically using a mouse or keyboard -
+... something something hands free.
 
 ## Example
 
@@ -54,4 +55,4 @@ vox on                            # Voice Control back on, ready for commands
 
 ## License
 
-Licensed under the [Apache License 2.0](LICENSE). Copyright (c) 2026 LumaCorp.
+Licensed under the [Apache License 2.0](LICENSE).

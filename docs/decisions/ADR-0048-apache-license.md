@@ -15,9 +15,9 @@ Vox is licensed under the Apache License 2.0, copyright LumaCorp.
 ## Decision
 
 - The license text is in `LICENSE`, exactly as published.
-- The copyright line, "Copyright (c) 2026 LumaCorp", is in the README.
-- No `NOTICE` file and no per-file headers; either can be added later if
-  needed.
+- The copyright line, "Copyright (c) 2026 LumaCorp", is in `NOTICE`, which
+  anyone redistributing Vox must keep (the license's section 4(d)).
+- No per-file headers; they can be added later if needed.
 
 ## Why
 
@@ -31,6 +31,8 @@ Vox is licensed under the Apache License 2.0, copyright LumaCorp.
 - **GPL-3.0:** would require changes to be shared under the same terms. A tool
   meant to sit among other voice tools is easier to adopt under a permissive
   license.
+- **The copyright line in the README:** tried first, but it repeated the
+  license in a page meant to introduce Vox.
 
 ## Revisit When
 
