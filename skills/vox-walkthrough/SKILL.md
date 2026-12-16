@@ -91,8 +91,8 @@ tries, that's Voice Control's phrase, not Vox.
 Have the person turn Voice Control off, run `vox status`, turn it back on;
 then quit Superwhisper, run it, and open Superwhisper again.
 
-**Check:** each time, `vox status` reports that part off with a message
-saying what to do, then on again.
+**Check:** each time, `vox status` reports that part off, and Vox itself as
+partly on, with a message saying what to do, then on again.
 
 Turned back on, Voice Control may start in Dictation Mode rather than Command
 Mode, which `vox status` can't see. Say "luma over", or run `vox command`, to

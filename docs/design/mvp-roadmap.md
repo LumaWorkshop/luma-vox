@@ -191,6 +191,7 @@ awake), which needs no permission.
 - [ADR-0044](../decisions/ADR-0044-suspend.md) Suspend the command recognizer with vox suspend and vox resume
 - [ADR-0045](../decisions/ADR-0045-doctor-checks-dependencies.md) vox doctor checks everything Vox relies on that it doesn't own
 - [ADR-0046](../decisions/ADR-0046-vox-on-ends-working.md) vox on always ends in a working state
+- [ADR-0047](../decisions/ADR-0047-vox-states.md) Vox's state is on, asleep, suspended, partly on, off or setup incomplete
 
 **Pieces:**
 - 1a. Superwhisper connector: start and stop with `open -g` and the record

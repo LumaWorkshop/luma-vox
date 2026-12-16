@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 
 	"github.com/lumaworkshop/luma-vox/internal/core"
 )
@@ -118,19 +119,26 @@ func readStatus(ctx context.Context, d deps) statusReport {
 	return r
 }
 
-// voxStatus is Vox's own state, from its parts: off if any part it needs is
-// off, asleep if the command recognizer sleeps, on if every part is on.
+// voxStatus is Vox's own state, from its parts, read in ADR-0047's order:
+// setup incomplete without the Vox app, unknown if a part can't be read, off
+// if nothing is running, partly on if only some of it is, then asleep,
+// suspended or on.
 func voxStatus(r statusReport) core.Status {
-	parts := []core.Status{r.Command.Status, r.Dictation.App, r.Background.Status}
-	for _, s := range parts {
-		if s == core.StatusOff {
-			return core.StatusOff
-		}
+	if r.Background.Status == core.StatusOff {
+		return statusSetupIncomplete
 	}
+	parts := []core.Status{r.Command.Status, r.Dictation.App, r.Background.Status}
 	for _, s := range parts {
 		if s == core.StatusUnknown {
 			return core.StatusUnknown
 		}
+	}
+	commandOff, appOff := r.Command.Status == core.StatusOff, r.Dictation.App == core.StatusOff
+	switch {
+	case commandOff && appOff:
+		return core.StatusOff
+	case commandOff || appOff:
+		return statusPartlyOn
 	}
 	if r.Command.CommandsSuspended && r.Command.Status == core.StatusOn {
 		return statusSuspended
@@ -138,9 +146,16 @@ func voxStatus(r statusReport) core.Status {
 	return r.Command.Status // on or asleep
 }
 
-// statusSuspended is Vox's state while the command recognizer's own commands
-// are switched off (ADR-0044).
-const statusSuspended core.Status = "suspended"
+// Vox's states beyond its parts' (ADR-0044, ADR-0047). Written with a space
+// in place of the hyphen, except in JSON.
+const (
+	statusSuspended       core.Status = "suspended"
+	statusPartlyOn        core.Status = "partly-on"
+	statusSetupIncomplete core.Status = "setup-incomplete"
+)
+
+// shown is how a state is written outside JSON: partly-on as "partly on".
+func shown(s core.Status) string { return strings.ReplaceAll(string(s), "-", " ") }
 
 // advice says what to do about each part that is off or asleep.
 func advice(r statusReport) []statusMessage {
@@ -168,7 +183,7 @@ func advice(r statusReport) []statusMessage {
 func runStatus(ctx context.Context, d deps, asJSON bool) error {
 	r := readStatus(ctx, d)
 	if d.record != nil {
-		d.record.Outcome = "Vox is " + string(r.Vox.Status)
+		d.record.Outcome = "Vox is " + shown(r.Vox.Status)
 	}
 	if asJSON {
 		enc := json.NewEncoder(d.stdout)
@@ -182,7 +197,7 @@ func runStatus(ctx context.Context, d deps, asJSON bool) error {
 func writeStatus(w io.Writer, r statusReport) {
 	field := func(name, value string) { fmt.Fprintf(w, "  %-10s %s\n", name, value) }
 	fmt.Fprintln(w, "vox")
-	field("status", string(r.Vox.Status))
+	field("status", shown(r.Vox.Status))
 	fmt.Fprintf(w, "\n%-12s %s\n", "commands", r.Command.Name)
 	field("status", string(r.Command.Status))
 	if r.Command.CommandsSuspended {
