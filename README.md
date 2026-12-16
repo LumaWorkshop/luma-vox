@@ -41,6 +41,8 @@ vox on                            # Voice Control back on, ready for commands
 
 ## Where to go next
 
+- [Setup](docs/setup.md) — install Vox and start using it
+- [Maintainers](docs/maintainers.md) — build from source and check a change
 - [Glossary](docs/glossary.md) — what each term means. It is the source of
   truth for terms, and changes when the design does.
 - [Requirements](docs/requirements.md) - project requirements
