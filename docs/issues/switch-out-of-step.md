@@ -1,7 +1,7 @@
 # Voice Control's switch out of step with Voice Control
 
 **Status:** open, being tracked. Cause not yet known; a second try is in
-place to recover from it (attempt 1).
+place to recover from it (attempt 1), and has recovered one occurrence.
 
 Sometimes the [`system-settings-window`](../design/system-settings-window-routine.md)
 routine presses System Settings' Voice Control switch to turn Voice Control
@@ -55,6 +55,7 @@ All found by Vox's own testing, on macOS 27.2.1 with Superwhisper running.
 |---|---|---|---|
 | 2026-12-13 | `scripts/system-check`, starting with System Settings not running | 0.4 s after the second "enabled: 0" | The checks after it failed too, as "already on" |
 | 2026-12-14 | `vox off` then `vox on -v` | 0.1 s after the second "enabled: 0" | |
+| 2026-12-16 | `vox off` then `vox on -v`, the press made through a permission handoff (ADR-0049) | 0.45 s after the second "enabled: 0" | Recovered: the second try, after reopening System Settings, turned Voice Control on 3 s after the first press |
 
 ## What has been ruled out
 
@@ -106,8 +107,9 @@ step.
 
 **Seen since:** two runs of `scripts/system-check`, with a live log running:
 20 presses, each followed by `Set Voice Control enabled`, so the failure
-didn't happen and the second try wasn't needed. Not yet seen working on a
-real failure.
+didn't happen and the second try wasn't needed. On 2026-12-16 it recovered
+a real occurrence (see [Occurrences](#occurrences)); the system check that
+followed made 8 presses, and each took.
 
 ## Other fixes considered
 

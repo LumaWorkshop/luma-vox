@@ -1,8 +1,8 @@
 # Typed vox on and vox off need the terminal's Accessibility permission
 
-**Status:** open. Found while setting Vox up on a Mac where the terminal
-hadn't been allowed Accessibility. Fix decided: a permission handoff
-(ADR-0049), to be built for v0.1.1.
+**Status:** fixed by a permission handoff (ADR-0049), for v0.1.1. Found
+while setting Vox up on a Mac where the terminal hadn't been allowed
+Accessibility.
 
 Terms are the [glossary](../glossary.md)'s.
 
@@ -75,7 +75,16 @@ Open questions:
 about 300 ms the first time, while the app started (2026-12-16, three tries).
 Switching Voice Control itself takes 0.5 to 3 s.
 
-## Next
+## Resolution
 
-- Answer the open questions in a decision record, then build it for v0.1.1.
-- Update `docs/setup.md` and `vox doctor` to match.
+ADR-0049 answered the open questions: every `vox on` and `vox off` not
+started by a link makes a permission handoff, with a handoff ticket.
+
+Tested on 2026-12-16:
+
+- Typed in a terminal **not** allowed Accessibility, `vox off` and `vox on`
+  worked.
+- `scripts/system-check` passed; each of its 8 switches went through the Vox
+  app.
+- Neither `docs/setup.md` nor `vox doctor` needed a change: the Vox app's
+  permission, which setup already asks for, now covers typed switches too.
