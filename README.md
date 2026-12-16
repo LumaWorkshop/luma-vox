@@ -42,10 +42,13 @@ From a terminal:
 
 ```bash
 vox setup     # install what Vox needs, and add its phrases to Voice Control
-vox on        # everything on, ready for commands
 vox doctor    # check every part, and say how to fix what's wrong
+
+vox on        # everything on, ready for commands
 vox status    # whether Vox is on, partly on or off, and why
 vox off       # everything off
+
+vox help      # learn what commands are available and what they do
 ```
 
 ## Getting started
