@@ -49,3 +49,7 @@ vox on                            # Voice Control back on, ready for commands
 - [MVP roadmap](docs/design/mvp-roadmap.md) — the plan to the MVP, through the first release
 - [Design](docs/design/) — research and earlier concepts behind it
 - [Tools to learn from](docs/design/prior-art.md) — projects that solved part of this already
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE). Copyright (c) 2026 LumaCorp.
