@@ -137,6 +137,28 @@ baseline.
   "luma shut it down" and "luma turn it off". Avoid "luma stop listening",
   which contains Voice Control's own sleep command.
 
+## A phrase must be its own utterance
+
+Voice Control runs a phrase only when it is said as an utterance of its own:
+speech it hears as one stretch, ended by a pause. Said straight after other
+words, "…the last sentence luma over" is one utterance that matches no
+command, so nothing runs, and the phrase may be typed as text.
+
+How long the pause must be isn't documented. Apple says to "pause about half
+a second between commands" said in quick succession, and, in its older
+dictation guide, "If you're dictating text, pause a few seconds before saying
+the command (otherwise, it may be dictated as text)." In testing, a phrase
+said less than about a second after dictated speech often didn't run, and
+one said after a pause of about a second did.
+
+So the working rule is **pause about half a second to a second before a
+phrase**. Vox can't change it: Voice Control has no setting for it. A
+command recognizer that can, such as Talon, may allow a shorter pause
+(phase 8).
+
+Sources: [Use Voice Control commands](https://support.apple.com/guide/mac-help/mh40719),
+[dictation commands, macOS 10.13](https://support.apple.com/en-md/guide/mac-help/control-mac-apps-dictation-commands-mh40719/10.13/mac).
+
 ## To investigate: why `<trigger> dictate` is missed more
 
 Scheduled in roadmap phase 7, piece 7e.
