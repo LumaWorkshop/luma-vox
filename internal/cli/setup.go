@@ -291,6 +291,9 @@ func newLinkCommand(ctx context.Context, stderr io.Writer, d deps) *cobra.Comman
 		Args:   cobra.ExactArgs(1),
 		RunE: func(_ *cobra.Command, args []string) error {
 			u, err := url.Parse(args[0])
+			if err == nil && u.Scheme == "vox" && u.Host == settingsWindowHost && (u.Path == "" || u.Path == "/") {
+				return runSettingsWindowLink(ctx, d, u)
+			}
 			sw, ok := linkCommands[u.Host]
 			if err != nil || u.Scheme != "vox" || !ok || (u.Path != "" && u.Path != "/") {
 				return &refusal{

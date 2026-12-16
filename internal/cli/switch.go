@@ -496,15 +496,20 @@ func runSwitch(ctx context.Context, stderr io.Writer, d deps, timeout string, ve
 // values it takes, the first being its default.
 var windowSettings = []struct {
 	variable string
+	param    string // its name in a permission handoff's link (ADR-0049)
 	values   []string
 	set      func(*helper.WindowOptions, string)
+	get      func(helper.WindowOptions) string
 }{
-	{"VOX_SYSTEM_SETTINGS_WINDOW_ON_START", []string{"hide", "show"},
-		func(o *helper.WindowOptions, v string) { o.OnStart = v }},
-	{"VOX_SYSTEM_SETTINGS_WINDOW_ON_DIALOG", []string{"quit", "stop"},
-		func(o *helper.WindowOptions, v string) { o.OnDialog = v }},
-	{"VOX_SYSTEM_SETTINGS_WINDOW_ON_DONE", []string{"hide", "show", "close", "restore"},
-		func(o *helper.WindowOptions, v string) { o.OnDone = v }},
+	{"VOX_SYSTEM_SETTINGS_WINDOW_ON_START", "on-start", []string{"hide", "show"},
+		func(o *helper.WindowOptions, v string) { o.OnStart = v },
+		func(o helper.WindowOptions) string { return o.OnStart }},
+	{"VOX_SYSTEM_SETTINGS_WINDOW_ON_DIALOG", "on-dialog", []string{"quit", "stop"},
+		func(o *helper.WindowOptions, v string) { o.OnDialog = v },
+		func(o helper.WindowOptions) string { return o.OnDialog }},
+	{"VOX_SYSTEM_SETTINGS_WINDOW_ON_DONE", "on-done", []string{"hide", "show", "close", "restore"},
+		func(o *helper.WindowOptions, v string) { o.OnDone = v },
+		func(o helper.WindowOptions) string { return o.OnDone }},
 }
 
 // windowOptions reads the system-settings-window routine's settings, refusing
