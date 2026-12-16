@@ -914,9 +914,12 @@ func TestStatus(t *testing.T) {
 			[]string{"vox\n  status     on\n", "commands     Recognizer\n  status     on\n  mode       unknown\n", "  app        on\n", "background\n  status     on\n"},
 			[]string{"Recognizer's mode can't be read"}},
 		{"asleep", core.StatusAsleep, true, app, []string{"vox\n  status     asleep\n"}, []string{"Recognizer is asleep\n  say \"wake up\""}},
-		{"recognizer off", core.StatusOff, true, app, []string{"vox\n  status     off\n"}, []string{"Recognizer is off"}},
-		{"app not running", core.StatusOn, false, app, []string{"vox\n  status     off\n", "  app        off\n"}, []string{"Tool isn't running", "  open -a Tool"}},
-		{"no Vox app", core.StatusOn, true, filepath.Join(app, "missing"), []string{"vox\n  status     off\n", "background\n  status     off\n"}, []string{"The Vox app isn't installed", "  vox setup"}},
+		{"recognizer off", core.StatusOff, true, app, []string{"vox\n  status     partly on\n"}, []string{"Recognizer is off"}},
+		{"app not running", core.StatusOn, false, app, []string{"vox\n  status     partly on\n", "  app        off\n"}, []string{"Tool isn't running", "  open -a Tool"}},
+		{"asleep, app not running", core.StatusAsleep, false, app, []string{"vox\n  status     partly on\n"}, []string{"Recognizer is asleep", "Tool isn't running"}},
+		{"everything off", core.StatusOff, false, app, []string{"vox\n  status     off\n"}, []string{"Recognizer is off", "Tool isn't running"}},
+		{"no Vox app", core.StatusOn, true, filepath.Join(app, "missing"), []string{"vox\n  status     setup incomplete\n", "background\n  status     off\n"}, []string{"The Vox app isn't installed", "  vox setup"}},
+		{"no Vox app, everything off", core.StatusOff, false, filepath.Join(app, "missing"), []string{"vox\n  status     setup incomplete\n"}, []string{"The Vox app isn't installed"}},
 		{"unreadable", core.StatusUnknown, true, app, []string{"vox\n  status     unknown\n"}, nil},
 	}
 	for _, tt := range tests {
@@ -970,6 +973,22 @@ func TestStatusJSON(t *testing.T) {
 	}
 	if strings.Join(codes, " ") != "note:command-mode-unreadable note:command-asleep" {
 		t.Errorf("messages = %v", codes)
+	}
+}
+
+func TestStatusJSONSpellsStatesWithHyphens(t *testing.T) {
+	t.Parallel()
+	app := t.TempDir()
+	for running, want := range map[bool]string{false: "partly-on", true: "on"} {
+		d := testDeps(t, nil)
+		d.commandState = fakeCommandState{core.StatusOn}
+		d.dictationApp = fakeDictationApp{running}
+		d.appPath = func() string { return app }
+		stdout, _, _ := voxWith(t, d, "status", "--json")
+		var got struct{ Vox struct{ Status string } }
+		if err := json.Unmarshal([]byte(stdout), &got); err != nil || got.Vox.Status != want {
+			t.Errorf("app running %v: vox status --json gave Vox %q, want %q (%v)", running, got.Vox.Status, want, err)
+		}
 	}
 }
 

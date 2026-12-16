@@ -31,7 +31,7 @@ Command Mode. The same from a terminal:
 vox setup                         # install what Vox needs, and print the phrases to add
 vox dictate                       # dictation on
 vox command                       # dictation off: paste, and back to commands
-vox status                        # what is on, asleep or off right now
+vox status                        # whether Vox is on, partly on or off, and why
 vox mode voice-control spelling   # put Voice Control in Spelling Mode
 vox suspend                       # Voice Control acts only on Vox's phrases
 vox resume                        # Voice Control's own commands back

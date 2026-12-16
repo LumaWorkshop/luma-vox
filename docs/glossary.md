@@ -32,7 +32,7 @@ Provisional or Stable. Names marked *(name open)* may change.
 
 | Term | Status | Meaning |
 |---|---|---|
-| **Vox state** | Draft | What Vox is in: which tool fills each role, which role is in use, and whether Vox is on, asleep or off. Formerly called Vox mode. |
+| **Vox state** | Draft | What Vox is in: which tool fills each role, which role is in use, and whether Vox is on, asleep, suspended, partly on, off or setup incomplete (ADR-0047). Formerly called Vox mode. |
 | **Tool mode** | Provisional | A state of a tool's own app, set with `vox mode <tool> <mode>`, such as Voice Control's Spelling Mode or one of Superwhisper's modes. Not the same as **Vox state**, which is Vox's overall state. |
 | **Role** | Provisional | A job a tool fills: **command** or **dictate**, the same words as the commands and phrases that use them. One tool can fill both, and each role has one tool at a time. Set with `vox role`, and kept through dictation, sleep and `vox off` (ADR-0035). The command role replaces the former command axis. |
 | **In use** | Provisional | The role speech goes to now: command or dictate. `vox use <role>` puts a role in use, and does nothing if it already is; `vox dictate` and `vox command` are its short forms (ADR-0035). Putting dictate in use may make the command role's tool inactive, depending on the dictation guard, but never changes which tool fills the command role. In use replaces the former dictation axis. |
