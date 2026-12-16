@@ -16,9 +16,8 @@ Vox is a small command-line tool that coordinates the voice tools you already
 use. Say "luma dictate" and Superwhisper starts recording; say "luma over" and
 what you said is pasted and Apple Voice Control is listening for commands again.
 
-It's a control plane, not a speech system: it doesn't recognize speech or
-replace anything it drives. It decides which voice system is listening, and
-switches between them.
+It's a control plane, not a speech system. It decides which voice system is
+listening, and switches between them when you say so.
 
 ## Why
 
