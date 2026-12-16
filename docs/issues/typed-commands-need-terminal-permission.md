@@ -1,7 +1,8 @@
 # Typed vox on and vox off need the terminal's Accessibility permission
 
 **Status:** open. Found while setting Vox up on a Mac where the terminal
-hadn't been allowed Accessibility. A fix is proposed below.
+hadn't been allowed Accessibility. Fix decided: a permission handoff
+(ADR-0049), to be built for v0.1.1.
 
 Terms are the [glossary](../glossary.md)'s.
 
