@@ -35,7 +35,7 @@ vox status                        # whether Vox is on, partly on or off, and why
 vox mode voice-control spelling   # put Voice Control in Spelling Mode
 vox suspend                       # Voice Control acts only on Vox's phrases
 vox resume                        # Voice Control's own commands back
-vox off                           # everything off; "luma shutdown" by voice
+vox off                           # everything off; "luma off" by voice
 vox on                            # Voice Control back on, ready for commands
 ```
 

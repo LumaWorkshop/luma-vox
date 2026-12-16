@@ -128,6 +128,8 @@ baseline.
   phrase that can be one word or two matches only some of the time.
   "luma shutdown" was kept for now. Earlier misses, 3 or 4 tries each, were
   while `vox on` had left Voice Control in Dictation Mode, since fixed.
+- In a short trial, `<trigger> off` ran more reliably than
+  `<trigger> shutdown`, and replaced it (ADR-0003, 2026-12-16).
 - Every phrase above shares "luma", so it can't explain why one did better
   than another, but it may account for the misses all of them had; the
   trigger word itself is chosen in phase 7.

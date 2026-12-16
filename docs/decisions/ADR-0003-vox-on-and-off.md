@@ -3,7 +3,7 @@ type: decision
 title: Name the lifecycle vox on and vox off
 decided: 2026-12-11
 stage: provisional
-reopen_trigger: People or agents regularly reach for another word, or `<trigger> shutdown` proves easy to trigger by accident.
+reopen_trigger: People or agents regularly reach for another word, or `<trigger> off` proves easy to trigger by accident.
 ---
 
 # ADR-0003: Name the lifecycle vox on and vox off
@@ -11,7 +11,8 @@ reopen_trigger: People or agents regularly reach for another word, or `<trigger>
 ## Summary
 
 `vox on` brings everything up and `vox off` takes it down; spoken to the
-command recognizer, `vox off` is `<trigger> shutdown`.
+command recognizer, `vox off` is `<trigger> off`, matching its command like
+every other phrase.
 
 `<trigger>` is the trigger word: a setting, "luma" by default (ADR-0004).
 
@@ -23,8 +24,7 @@ person at a keyboard, by an agent asked to do it, or by voice.
 ## Decision
 
 We will use `vox on` and `vox off` on the command line. The spoken phrase for
-`vox off` is `<trigger> shutdown`, the one phrase that doesn't match its command's
-name.  
+`vox off` is `<trigger> off`, matching its command like every other phrase.
 
 When activating on, all necessary tools should get started and put into a ready 
 state. When activating off, your system should no longer be listening in any way.  
@@ -37,8 +37,10 @@ the end-user that no tools can accidently begin listening.
   glossary's axes already use on and off.
 - Agents map "turn Vox on", "start Vox" or "bring Vox up" to the same command,
   so the short words cost nothing there.
-- `vox off` is the one switch with no voice path back (R12), so its spoken
-  form is longer than `<trigger> off` and harder to say by accident.
+- `<trigger> off` matches its command, has one spelling, and was recognized
+  more reliably than `<trigger> shutdown`, which can be written as one word or
+  two. It is short, so it is easier to say by accident; the reopen trigger
+  watches for that.
 
 ## Alternatives
 
@@ -46,10 +48,12 @@ the end-user that no tools can accidently begin listening.
   word in dictated text.
 - **start / stop:** "stop" reads as ending dictation, the ambiguity the
   phrases avoid.
+- **`<trigger> shutdown`:** the phrase until 2026-12-16. Harder to say by
+  accident, but Voice Control matched it less reliably.
 - **`<trigger> goodbye` or `<trigger> power down`:** no less likely in dictation than
   `<trigger> shutdown`, and less clear.
 
 ## Revisit When
 
-People or agents regularly reach for another word, or `<trigger> shutdown` proves
+People or agents regularly reach for another word, or `<trigger> off` proves
 easy to trigger by accident.

@@ -32,7 +32,7 @@ func TestTrim(t *testing.T) {
 		// Edges.
 		{"Hi there, luma over", "Hi there"},
 		{"luma over", ""},
-		{"Hi there, luma shutdown.", "Hi there."},
+		{"Hi there, luma off.", "Hi there."},
 		{"Luma over. Luma command.", ""},
 		{"", ""},
 		{"Stop now! Luma over.", "Stop now!"},

@@ -86,7 +86,7 @@ func Commands(trigger string, aliases ...string) []CustomCommand {
 			CustomCommand{Phrase: word + " dictate", Link: "vox://dictate", Alias: alias},
 			CustomCommand{Phrase: word + " command", Link: "vox://command", Alias: alias},
 			CustomCommand{Phrase: word + " over", Link: "vox://over", Alias: alias},
-			CustomCommand{Phrase: word + " shutdown", Link: "vox://shutdown", Alias: alias},
+			CustomCommand{Phrase: word + " off", Link: "vox://off", Alias: alias},
 			CustomCommand{Phrase: word + " suspend", Link: "vox://suspend", Alias: alias},
 			CustomCommand{Phrase: word + " resume", Link: "vox://resume", Alias: alias},
 		)

@@ -12,7 +12,7 @@ reopen_trigger: Proper recognition testing finds a trigger word that is rarer in
 
 Every phrase starts with a trigger word, "luma" (name pending) by default, names the state
 it leads to, and matches a `vox` command: `<trigger> dictate`, `<trigger> command`, `<trigger> use voice-control`,
-`<trigger> use talon`, `<trigger> sleep`, `<trigger> wake`, `<trigger> shutdown`.
+`<trigger> use talon`, `<trigger> sleep`, `<trigger> wake`, `<trigger> off`.
 
 In documents, phrases are written with `<trigger>` in place of the trigger word, so they stay true when the word changes.
 
@@ -26,7 +26,7 @@ usage.
 ## Decision
 
 We will make each phrase a trigger word plus the destination, matching the
-`vox` command it runs (except `<trigger> shutdown`, see ADR-0003). `<trigger> use <tool>`
+`vox` command it runs. `<trigger> use <tool>`
 chooses a command recognizer or dictation tool.
 
 `vox command` also has an alias, `vox over`, spoken `<trigger> over`, for

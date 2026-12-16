@@ -54,7 +54,7 @@ reliable way back by voice.
 - **While a snapshot exists, Vox is suspended:** `vox suspend` does nothing,
   so the real settings are never overwritten. `vox status` shows `suspended`.
 - **The permitted commands** are `<trigger> resume`, `<trigger> command`,
-  `<trigger> over` and `<trigger> shutdown`, the ones that end the suspension
+  `<trigger> over` and `<trigger> off`, the ones that end the suspension
   or get back to a working, recovered state. Every other command is filtered:
   heard, but not acted on; Vox logs a filtered Vox phrase, with the reason.
   The set may hold any command, whatever provides it, and changes only by
@@ -64,7 +64,7 @@ reliable way back by voice.
   - `command` stops any dictation, pasting its text, then resumes, in Command
     Mode, so it always gets back to a working state.
   - `over` stops any dictation, pasting its text, and stays suspended.
-  - `shutdown` resumes, then turns everything off.
+  - `off` resumes, then turns everything off.
   - A filtered phrase, such as `<trigger> dictate`, changes nothing, and the
     log says why.
 - **Suspend applies to voice only.** The recognizer still hears, and acts only

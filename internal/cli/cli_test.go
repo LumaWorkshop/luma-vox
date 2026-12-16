@@ -120,7 +120,7 @@ func TestHelp(t *testing.T) {
 		{"short help flag", []string{"-h"}, []string{"CORE COMMANDS"}},
 		{"help command", []string{"help"}, []string{"CORE COMMANDS"}},
 		{"command help flag", []string{"dictate", "--help"}, []string{"USAGE\n  vox dictate\n", "EXIT CODES"}},
-		{"help for a command", []string{"help", "off"}, []string{"USAGE\n  vox off\n", `"luma shutdown"`}},
+		{"help for a command", []string{"help", "off"}, []string{"USAGE\n  vox off\n", `"luma off"`}},
 		{"help after other args", []string{"use", "dictate", "-h"}, []string{"USAGE\n  vox use <role>\n", "ROLES"}},
 		{"version", []string{"--version"}, []string{"vox test"}},
 	}
@@ -511,7 +511,7 @@ func TestLink(t *testing.T) {
 	}{
 		{"vox://dictate", exitDone, "Dictating"},
 		{"vox://command", exitDone, "Back to commands"},
-		{"vox://off", exitCouldNotRun, "Not a link Vox runs"},
+		{"vox://shutdown", exitCouldNotRun, "Not a link Vox runs"},
 		{"vox://dictate/now", exitCouldNotRun, "Not a link Vox runs"},
 		{"http://dictate", exitCouldNotRun, "Not a link Vox runs"},
 		{"vox://setup", exitCouldNotRun, "Not a link Vox runs"},
@@ -673,7 +673,7 @@ func TestTriggerAliases(t *testing.T) {
 		{"trim without the alias", []string{"trim"}, "", "Done. Looma over.", "Done. Looma over.", "", exitDone},
 		{"flag beats variable", []string{"trim", "--trigger-alias", "looma"}, "zubo", "Done. Zubo over.", "Done. Zubo over.", "", exitDone},
 		{"bad alias", []string{"trim", "--trigger-alias", "Loo Ma"}, "", "x", "", "--trigger-alias isn't a list of trigger words", exitCouldNotRun},
-		{"setup prints alias phrases", []string{"setup", "--trigger-alias", "looma"}, "", "", "", "  PHRASE          OPENS            OPTIONAL ALIASES\n  luma dictate    vox://dictate    looma dictate\n", exitDone},
+		{"setup prints alias phrases", []string{"setup", "--trigger-alias", "looma"}, "", "", "", "  PHRASE          OPENS           OPTIONAL ALIASES\n  luma dictate    vox://dictate   looma dictate\n", exitDone},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -1067,7 +1067,7 @@ func readyDeps(t *testing.T) deps {
 	}
 	d.phrases = fakePhrases{cmds: []macos.CustomCommand{
 		urlCommand("luma dictate", "vox://dictate"), urlCommand("Luma command", "vox://command"), urlCommand("luma over", "vox://over"),
-		urlCommand("luma shutdown", "vox://shutdown"), urlCommand("luma suspend", "vox://suspend"), urlCommand("luma resume", "vox://resume"),
+		urlCommand("luma off", "vox://off"), urlCommand("luma suspend", "vox://suspend"), urlCommand("luma resume", "vox://resume"),
 	}}
 	return d
 }
@@ -1102,9 +1102,9 @@ func TestDoctor(t *testing.T) {
 			d.getenv = func(k string) string { return map[string]string{"VOX_TRIGGER_ALIASES": "uma"}[k] }
 			d.phrases = fakePhrases{cmds: []macos.CustomCommand{
 				urlCommand("luma dictate", "vox://dictate"), urlCommand("luma command", "vox://command"), urlCommand("luma over", "vox://over"),
-				urlCommand("luma shutdown", "vox://shutdown"), urlCommand("luma suspend", "vox://suspend"), urlCommand("luma resume", "vox://resume"),
+				urlCommand("luma off", "vox://off"), urlCommand("luma suspend", "vox://suspend"), urlCommand("luma resume", "vox://resume"),
 				urlCommand("uma dictate", "vox://dictate"), urlCommand("uma command", "vox://command"), urlCommand("uma over", "vox://command"),
-				urlCommand("uma shutdown", "vox://shutdown"), urlCommand("uma suspend", "vox://suspend"), urlCommand("uma resume", "vox://resume"),
+				urlCommand("uma off", "vox://off"), urlCommand("uma suspend", "vox://suspend"), urlCommand("uma resume", "vox://resume"),
 			}}
 		}, nil, exitDone, []string{"[ok]       dictate aliases           uma dictate: in Voice Control\n",
 			"[ok]       command aliases           uma command: in Voice Control\n",
@@ -1196,11 +1196,11 @@ func TestFindLinkAnswer(t *testing.T) {
 func TestSetupPhraseTable(t *testing.T) {
 	t.Parallel()
 	_, stderr, _ := vox(t, "setup")
-	if !strings.Contains(stderr, "  PHRASE          OPENS            OPTIONAL ALIASES\n  luma dictate    vox://dictate    none\n") {
+	if !strings.Contains(stderr, "  PHRASE          OPENS           OPTIONAL ALIASES\n  luma dictate    vox://dictate   none\n") {
 		t.Errorf("vox setup with no aliases printed:\n%s", stderr)
 	}
 	_, stderr, _ = vox(t, "setup", "--trigger", "switchboard", "--trigger-alias", "switch")
-	if !strings.Contains(stderr, "  switchboard dictate   vox://dictate    switch dictate\n") {
+	if !strings.Contains(stderr, "  switchboard dictate  vox://dictate   switch dictate\n") {
 		t.Errorf("vox setup with a long trigger word printed:\n%s", stderr)
 	}
 }

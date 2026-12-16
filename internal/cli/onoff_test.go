@@ -117,14 +117,14 @@ func TestOnWhenTheRecognizerNeverConfirmsCommandMode(t *testing.T) {
 	}
 }
 
-func TestShutdownLinkRunsOff(t *testing.T) {
+func TestOffLinkRunsOff(t *testing.T) {
 	t.Parallel()
 	d := testDeps(t, nil)
 	d.helper = fakeHelper{}
 	d.enabler, d.dictationProcess = &fakeEnabler{on: true}, &fakeProcess{running: true}
-	_, stderr, code := voxWith(t, d, "link", "vox://shutdown")
+	_, stderr, code := voxWith(t, d, "link", "vox://off")
 	if code != exitDone || stderr != "Vox off; turn it back on with: vox on\n" {
-		t.Errorf("vox link vox://shutdown = %d, %q; want vox off", code, stderr)
+		t.Errorf("vox link vox://off = %d, %q; want vox off", code, stderr)
 	}
 }
 
