@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -73,6 +74,11 @@ func TestOnAndOff(t *testing.T) {
 		{
 			"on without permission", &fakeEnabler{failures: []error{helper.ErrNotAllowed}}, &fakeProcess{running: true}, []string{"on"}, exitNotSetUp,
 			"Recognizer wasn't turned on\n  not allowed\n  Tool was already running\n  Recognizer is still off\n\nCheck Vox's permissions with:\n  vox doctor\n",
+		},
+		{
+			"on, the Vox app not answering", &fakeEnabler{failures: []error{fmt.Errorf("system-settings-window: %w", noAnswerError{35 * time.Second})}},
+			&fakeProcess{running: true}, []string{"on"}, exitNotSetUp,
+			"Recognizer wasn't turned on\n  system-settings-window: the Vox app didn't answer within 35s\n  Tool was already running\n  Recognizer is still off\n\nCheck that it's installed with:\n  vox doctor\n",
 		},
 	}
 	for _, tt := range tests {
