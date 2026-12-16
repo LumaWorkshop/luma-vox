@@ -2,8 +2,9 @@
 
 ![Luma Vox](assets/brand/luma-vox-intro.png)
 
-Navigate by voice. Dictate by voice. Switch tools by voice. 
 Vox is the missing piece that makes a workstation truly hands-free.
+
+Navigate by voice. Dictate by voice. Switch tools by voice.
 
 ## What it is
 
