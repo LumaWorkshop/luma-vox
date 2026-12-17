@@ -2,7 +2,7 @@
 
 ![Luma Vox](assets/brand/luma-vox-intro.png)
 
-Vox is the missing tool that makes a workstation truly hands-free.
+Luma Vox is the missing tool that makes a workstation truly hands-free.
 
 Navigate. Dictate. Switch tools. All using only your voice.
 
@@ -12,7 +12,7 @@ Navigate. Dictate. Switch tools. All using only your voice.
 > Talon, sleep and wake, and other platforms are on the
 > [roadmap](docs/design/mvp-roadmap.md). "luma" is the trigger word for now.
 
-Vox is a small command-line tool that coordinates the voice tools you already
+Luma Vox is a small command-line tool that coordinates the voice tools you already
 use. It's a control plane, not a speech system: it decides which voice system
 is listening, and switches between them when you say so. Say "luma dictate" and
 Superwhisper starts recording; say "luma over" and what you said is pasted and
@@ -24,7 +24,7 @@ Working hands-free on a Mac takes two voice systems, because neither does both
 jobs well. Apple Voice Control is good at navigating: moving focus,
 clicking, scrolling. It's poor at dictation. A dictation tool such as
 Superwhisper is the reverse. Switching between them usually means reaching for
-the keyboard or mouse, the one thing you were trying not to do. Vox seamlessly
+the keyboard or mouse, the one thing you were trying not to do. Luma Vox seamlessly
 handles the switching for you.
 
 ## Examples
@@ -58,16 +58,16 @@ vox help      # learn what commands are available and what they do
 
 ## Getting started
 
-- [Setup](docs/setup.md) — install Vox and start using it
+- [Setup](docs/setup.md) — install Luma Vox and start using it
 - [Settings](docs/settings.md) — every setting, its default, and where to set it
-- [Skills](skills/) — agent skills for working with Vox, such as tuning the trigger word
+- [Skills](skills/) — agent skills for working with Luma Vox, such as tuning the trigger word
 
 For contributors:
 
 - [Maintainers](docs/maintainers.md) — build from source and check a change
 - [Glossary](docs/glossary.md) — what each term means
 - [Roadmap](docs/design/mvp-roadmap.md) — the plan to the MVP
-- [Design](docs/design/) and [requirements](docs/requirements.md) — research and the reasoning behind Vox
+- [Design](docs/design/) and [requirements](docs/requirements.md) — research and the reasoning behind Luma Vox
 - [Tools to learn from](docs/design/prior-art.md) — projects that solved part of this already
 
 ## License
