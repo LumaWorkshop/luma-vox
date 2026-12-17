@@ -2,7 +2,7 @@
 
 ![Luma Vox](assets/brand/luma-vox-intro.png)
 
-Vox is the missing piece that makes a workstation truly hands-free.
+Vox is the missing tool that makes a workstation truly hands-free.
 
 Navigate. Dictate. Switch tools. All using only your voice.
 
