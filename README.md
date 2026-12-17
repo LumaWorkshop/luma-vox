@@ -32,7 +32,7 @@ handles the switching for you.
 > [!NOTE]
 > Unmute before watching the demo.
 
-https://github.com/user-attachments/assets/0f762f30-fd59-4742-95e2-9d9e7d2307f1
+https://github.com/user-attachments/assets/4294ff0c-13f1-447f-b35c-8527210ea457
 
 Say out loud:
 
