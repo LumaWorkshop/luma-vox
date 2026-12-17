@@ -30,7 +30,7 @@ handles the switching for you.
 ## Example
 
 > [!NOTE]
-> Unmute the video to watch the demo.
+> Unmute before watching the demo.
 
 https://github.com/user-attachments/assets/8eabc5b1-9e73-4c83-9ca4-239691c29d28
 
