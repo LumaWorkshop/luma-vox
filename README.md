@@ -21,7 +21,7 @@ Apple Voice Control is listening for commands again.
 ## Why
 
 Working hands-free on a Mac takes two voice systems, because neither does both
-jobs well. Apple Voice Control is very good at navigating: moving focus,
+jobs well. Apple Voice Control is good at navigating: moving focus,
 clicking, scrolling. It's poor at dictation. A dictation tool such as
 Superwhisper is the reverse. Switching between them usually means reaching for
 the keyboard or mouse, the one thing you were trying not to do. Vox seamlessly
