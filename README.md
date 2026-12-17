@@ -27,12 +27,14 @@ Superwhisper is the reverse. Switching between them usually means reaching for
 the keyboard or mouse, the one thing you were trying not to do. Vox seamlessly
 handles the switching for you.
 
-## Example
+## Examples
 
 > [!NOTE]
 > Unmute before watching the demo.
 
 https://github.com/user-attachments/assets/8eabc5b1-9e73-4c83-9ca4-239691c29d28
+
+Speak out loud:
 
 ```text
 "luma dictate"                 starts dictation recording
