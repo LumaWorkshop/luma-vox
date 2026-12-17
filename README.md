@@ -29,7 +29,7 @@ handles the switching for you.
 
 ## Example
 
-<!-- A demo animation goes here. -->
+https://github.com/user-attachments/assets/8eabc5b1-9e73-4c83-9ca4-239691c29d28
 
 ```text
 "luma dictate"                 Superwhisper starts recording
