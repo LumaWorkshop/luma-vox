@@ -34,7 +34,7 @@ Unmute the video to watch a demo.
 https://github.com/user-attachments/assets/8eabc5b1-9e73-4c83-9ca4-239691c29d28
 
 ```text
-"luma dictate"                 Superwhisper starts recording
+"luma dictate"                 starts dictation recording
 "Meet me at noon tomorrow."    you speak
 "luma over"                    the sentence is pasted; Voice Control takes commands again
 "luma off"                     nothing listens until running: vox on
