@@ -4,7 +4,7 @@
 
 Vox is the missing piece that makes a workstation truly hands-free.
 
-Navigate. Dictate. Switch tools. All by voice.
+Navigate. Dictate. Switch tools. All using only your voice.
 
 ## What it is
 
