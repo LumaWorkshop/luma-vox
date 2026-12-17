@@ -32,9 +32,9 @@ handles the switching for you.
 > [!NOTE]
 > Unmute before watching the demo.
 
-https://github.com/user-attachments/assets/8eabc5b1-9e73-4c83-9ca4-239691c29d28
+https://github.com/user-attachments/assets/0f762f30-fd59-4742-95e2-9d9e7d2307f1
 
-Speak out loud:
+Say out loud:
 
 ```text
 "luma dictate"                 starts dictation recording
