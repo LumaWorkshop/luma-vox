@@ -30,7 +30,7 @@ handles the switching for you.
 ## Examples
 
 > [!NOTE]
-> Unmute before watching the demo.
+> Unmute before playing.
 
 https://github.com/user-attachments/assets/4294ff0c-13f1-447f-b35c-8527210ea457
 
